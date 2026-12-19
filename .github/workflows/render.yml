@@ -1,0 +1,82 @@
+name: Render Video Parallel
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  segment:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        index: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure ffmpeg is installed
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Render segment ${{ matrix.index }}
+        run: ./render-segment.sh "${{ matrix.index }}" "segment-${{ matrix.index }}.mp4"
+
+      - name: Upload segment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: segment-${{ matrix.index }}
+          path: segment-${{ matrix.index }}.mp4
+
+  merge:
+    needs: segment
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure ffmpeg and ffprobe are installed
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+
+      - name: Download all segment artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: segment-*
+          merge-multiple: true
+          path: segments
+
+      - name: Merge segments into final video
+        run: |
+          printf "file '%s'\n" \
+            segments/segment-0.mp4 \
+            segments/segment-1.mp4 \
+            segments/segment-2.mp4 \
+            segments/segment-3.mp4 \
+            segments/segment-4.mp4 \
+            segments/segment-5.mp4 \
+            segments/segment-6.mp4 \
+            segments/segment-7.mp4 > concat.txt
+          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy final.mp4
+
+      - name: Inspect final video with ffprobe
+        run: |
+          ffprobe -v error \
+            -select_streams v:0 \
+            -show_entries stream=codec_name,width,height \
+            -show_entries format=duration \
+            -of default=noprint_wrappers=1 \
+            final.mp4
+
+      - name: Upload final video artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: final.mp4
