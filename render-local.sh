@@ -15,7 +15,7 @@ start_time="$(date +%s.%N)"
 : > "$CONCAT_LIST"
 for i in 0 1 2 3 4 5 6 7; do
   seg_file="${SEGMENTS_DIR}/segment-${i}.mp4"
-  ./render-segment.sh "$i" "$seg_file"
+  bash "$SCRIPT_DIR/render-segment.sh" "$i" "$seg_file"
   printf "file '%s'\n" "${SCRIPT_DIR}/${seg_file}" >> "$CONCAT_LIST"
 done
 
