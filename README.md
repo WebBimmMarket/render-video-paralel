@@ -28,5 +28,7 @@ Hasil segmen disimpan di `out/segments/` dan video akhir di `out/final-local.mp4
 
 ## Hasil Ukur
 
-- **Lokal (berurutan)**: belum diukur
-- **GitHub Actions (paralel 8 segmen)**: belum diukur
+- **Lokal (berurutan di VM)**: total 34 menit 5 detik (8 segmen 33 menit 38 detik + gabung dan ffprobe 27 detik), hasil `h264` `1920x1080` `30 fps` durasi `63,97 detik` ukuran `1.467.764.793 byte`.
+- **GitHub Actions (paralel 8 segmen)**: run total 2 menit 53 detik (8 job segment paralel 55-75 detik, job merge 1 menit 12 detik), unduh artifact `final-video` `1.468.207.161 byte` memakan 14 menit 8 detik, hasil `h264` `1920x1080` `30 fps` durasi `63,97 detik` ukuran `1.467.764.680 byte`.
+
+**Kesimpulan**: Render paralel GitHub jauh lebih cepat, tetapi unduhan artifact 1,4 GB memakan sebagian besar waktu ujung ke ujung.
