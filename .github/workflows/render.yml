@@ -24,7 +24,7 @@ jobs:
           fi
 
       - name: Render segment ${{ matrix.index }}
-        run: ./render-segment.sh "${{ matrix.index }}" "segment-${{ matrix.index }}.mp4"
+        run: bash ./render-segment.sh "${{ matrix.index }}" "segment-${{ matrix.index }}.mp4"
 
       - name: Upload segment artifact
         uses: actions/upload-artifact@v4
